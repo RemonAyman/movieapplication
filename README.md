@@ -1,179 +1,117 @@
-# Movito – Movie Application
+# Movito
 
-Movito is a modern Android movie application built using **Kotlin** and **Jetpack Compose**, following the **MVVM architecture pattern**.  
-The app provides a complete entertainment browsing experience with advanced search, personalized movie lists, social features, and real-time chat.
+Movito is a native Android app for browsing movies and TV shows, with a social layer on top: accounts, personal lists, ratings, friends and real-time chat. The catalog comes from the TMDB API; accounts, data and messaging run on Firebase.
 
----
+Built with Kotlin and Jetpack Compose, using an MVVM + repository structure and Hilt for dependency injection.
 
-##  Features
+## Features
 
-###  Search System
-- Search for **movies, TV shows, and actors**
-- Supports:
-  - Text Search
-  - Voice Search 
-- Displays **recent searches**
+**Catalog**
+- Home feed with movie and TV categories (popular, top rated, upcoming, now playing)
+- "See more" lists for each category
+- Movie details: overview, rating, trailer videos, cast, similar movies
+- TV show details, including seasons and episodes
+- Actor details with filmography
+- Share a movie from its details screen
 
+**Search**
+- Search movies, TV shows and people
+- Text search or voice search (Android speech recognition)
+- Recent searches kept on the device
 
-###  Movies & TV Shows
-- View full movie details:
-  - Title, release date, rating, description
-  - Cast and similar movies
-- Movie actions:
-  -  Add to Favorites
-  -  Add to Watched
-  -  Add to Watchlist
-  -  Add personal rating
-- TV Shows:
-  - View full details only (no favorites, watchlist, or rating)
+**Personal lists**
+- Favorites, watched and watchlist
+- Personal rating per title
 
----
+**Accounts**
+- Email/password sign-up and sign-in
+- Password reset by email
+- Profile with username, email, phone and a profile photo
+- Edit profile
 
-###  Actor Details
-- Actor biography
-- Birth date & birthplace
-- Current age
-- Profile image
-- Full filmography
+**Social**
+- Search users and send friend requests
+- Accept, decline or cancel a request
+- Friend detail screen showing their lists and ratings
 
+**Chat**
+- One-to-one and group chats with real-time messages
+- Create a group, add and remove members
+- Push notifications for new messages (Firebase Cloud Messaging)
 
-### Home Screen
-- Watchlist section
-- Top Rated Movies
-- Coming Soon Movies
-- Multiple dynamic movie categories
+## Screens
 
----
+Splash, login, sign-up, reset password, home, see more, movie details, TV show details, actor details, search, favorites, watched, watchlist, ratings, friends, friend detail, friend requests, add friend, chat list, chat detail, private chat, new private chat, new group, profile, edit profile.
 
-##  Social Features
+## Tech stack
 
-###  Chat System
-- Private chats between users
-- Group chats
-- Group admin can:
-  - Add users
-  - Remove users
-  - Manage group settings
+- **Language / UI:** Kotlin 2.0.20, Jetpack Compose (Material 3, Compose BOM 2024.12.01), Navigation-Compose, SplashScreen
+- **Architecture:** MVVM with ViewModels + StateFlow/LiveData and a repository layer
+- **DI:** Hilt (KAPT)
+- **Networking:** Retrofit 2 + OkHttp + Gson against the TMDB REST API v3
+- **Backend:** Firebase Authentication, Cloud Firestore, Cloud Messaging (FCM), Analytics
+- **Local storage:** DataStore Preferences (session data, recent searches)
+- **Other:** Coil for image loading, Kotlin Coroutines/Flow
+- **SDK levels:** minSdk 24, targetSdk 35, compileSdk 36, JVM 17
 
+## Project structure
 
-###  Friends System
-- Search users by username
-- Send friend requests
-- Friend request states:
-  -  Accept
-  -  Decline
-  -  Pending
-  -  Cancel request
-- View friends' profiles:
-  - Favorites
-  - Watched
-  - Watchlist
-  - Ratings
+```
+app/src/main/java/com/example/myapplication/
+├── ui/
+│   ├── screens/            one package per screen (Screen + ViewModel)
+│   │   ├── home/  details/  tvshowdetails/  search/  seeMore/
+│   │   ├── favorites/  watched/  watchlist/  ratings/
+│   │   ├── friends/  friendDetail/  friendsRequest/  addFriend/
+│   │   ├── chats/  profileMainScreen/  splash/  services/
+│   │   └── navigation/     NavGraph, auth nav graph, bottom bar
+│   ├── commonComponents/   shared Compose components
+│   └── theme/              colors, typography, theme
+├── data/
+│   ├── repositories/       friends, ratings, watchlist, watched
+│   ├── remote/             TMDB service + API models
+│   │   └── firebase/models user document model
+│   └── local/              search preferences (DataStore)
+├── utils/
+└── appConstant/
+```
 
+## Firestore data model
 
-##  User Profile
-- Username
-- Email
-- Phone number
-- Avatar (auto-generated from username)
-- Displays:
-  - Favorites
-  - Watched
-  - Watchlist
-  - Ratings
-- Edit Profile:
-  - Change username
-  - Change email
-  - Change phone number
-  - Upload profile image
+Collections used by the app: `users`, `friends`, `friendRequests`, `chats`, `messages`, `notifications`, `favorites`, `watched`, `watchlist`, `ratings`. Profile photos are stored on the user document, so no Storage bucket is required.
 
+## Getting started
 
-## Authentication System
+### Requirements
+- Android Studio (current release) with JDK 17
+- An Android device or emulator running Android 7.0 (API 24) or newer
+- A free TMDB API key: https://www.themoviedb.org/settings/api
+- A Firebase project
 
-###  Sign Up
-- Username
-- Email
-- Password
-- Confirm Password
-- Phone number
-- Show/Hide password feature
-- Auto redirect to Home after successful signup
+### 1. TMDB API key
+The build reads the key from a Gradle property. Put it in `local.properties` in the project root (this file is gitignored and must never be committed):
 
-###  Login
-- Login using email,phone or username & password
+```properties
+sdk.dir=/path/to/Android/sdk
+TMDB_API_KEY=your_tmdb_api_key
+```
 
-###  Reset Password
-- Enter email
-- Receive reset link
-- Set new password
+### 2. Firebase
+1. Create a Firebase project and add an Android app with the package name `com.example.myapplication`.
+2. Enable **Authentication** (Email/Password provider), **Cloud Firestore** and **Cloud Messaging**.
+3. Download `google-services.json` and place it in `app/`.
+4. Add your debug and release SHA-1 fingerprints if you use Google services that require them.
 
+### 3. Firestore rules
+The app reads and writes the collections listed above per signed-in user. Set rules so each user can only read and write their own documents, and the friends and chats they belong to, before pointing the app at a real project.
 
-##  Tech Stack
+### 4. Build and run
+```bash
+./gradlew assembleDebug          # build
+./gradlew installDebug           # install on a connected device
+```
+Or open the project in Android Studio and press Run.
 
-- **Kotlin**
-- **Jetpack Compose**
-- **MVVM Architecture**
-- :contentReference[oaicite:0]{index=0} (Authentication, Database, Storage)
-- :contentReference[oaicite:1]{index=1} API (Movies, TV Shows, Actors)
-- StateFlow / ViewModel
-- REST API Integration
+## License
 
-
-##  Project Structure (MVVM)
-
-- **Model** → Data & API models  
-- **View** → Jetpack Compose UI  
-- **ViewModel** → Business logic & state management  
-
-
-##  Functional Modules
-
-- Authentication Module
-- Home Module
-- Movie Details Module
-- Actor Details Module
-- Search Module
-- Favorites / Watched / Watchlist Module
-- Rating System
-- Chat Module
-- Friends Module
-- Profile Module
-
-
-##  Testing
-- Authentication testing
-- Movie & Actor display testing
-- Chat testing
-- Friends system testing
-- Search system testing
-- UI/UX testing
-
-##  Results
-
-Movito successfully delivers:
-- A complete movie browsing experience
-- Personalized movie management
-- Secure authentication
-- Real-time private & group chat
-- Friends & social interaction
-- Profile customization
-
-
-##  Future Enhancements
-
-- AI-based recommendations
-- Push notifications
-- Dark / Light mode
-- Multi-language support
-- Advanced UI animations
-- User activity analytics
-
-
-##  Conclusion
-
-Movito is a full-featured Android movie application that combines entertainment browsing with social interaction.  
-The project follows clean architecture principles using MVVM and modern Android technologies, making it scalable and production-ready.
-
-
-##  Developed By
-Movito Team 💙  
+MIT — see [LICENSE](LICENSE).

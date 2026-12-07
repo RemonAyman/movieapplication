@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -7,6 +9,13 @@ plugins {
     id("com.google.dagger.hilt.android")
     id("com.google.gms.google-services")
 }
+
+// TMDB API key comes from local.properties, which is gitignored and never committed.
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+val tmdbApiKey: String = localProperties.getProperty("TMDB_API_KEY") ?: ""
 
 android {
     namespace = "com.example.myapplication"
@@ -21,8 +30,7 @@ android {
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        val TMDB_API_KEY: String by project
-        buildConfigField("String", "TMDB_API_KEY", "\"$TMDB_API_KEY\"")
+        buildConfigField("String", "TMDB_API_KEY", "\"$tmdbApiKey\"")
 
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled = true
